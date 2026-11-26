@@ -1,5 +1,8 @@
 # Workflow: Audit an Existing Agentic System
 
+Path convention: a bare reference file name (for example `runtime-controls.md` §4) means
+`{baseDir}/references/<name>`. A `§n` after a skill file name is a section number in that file.
+
 Assess a codebase/deployment against T1-T17 and produce an audit report with findings and a
 coverage matrix.
 

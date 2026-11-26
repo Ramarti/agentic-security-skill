@@ -42,6 +42,14 @@ Sources:
 - Design workflow has six phases. The deliverable phase is now Phase 6.
 - SKILL.md Phase 3 has six checks (adds Rule-of-Two and hook-coverage checks).
 - The finding format requires a key component and the enforcement point of each control.
+- Review route scopes the KC map, Rule-of-Two table, and hook-coverage table to what the
+  change touches. The review template has scoped Rule-of-Two and hook-coverage sections and
+  cites revalidation triggers by their number in `assurance.md` §5.
+- Critical severity examples include attacker-written messages sent to third parties from a
+  trusted identity. An observe-only callback counts as no gate. Its enforcement gap goes in
+  the attack-path finding; its logging gap is a separate T8 finding.
+- In-session conversation history counts as KC4.1 memory for Q2. A single agent loop is
+  tagged `KC2.1 (single loop)`.
 
 ## [1.0.0] — 2026-07-18
 

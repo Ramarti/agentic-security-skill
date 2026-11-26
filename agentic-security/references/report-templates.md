@@ -20,7 +20,7 @@ One row per threat, no blanks. Verdicts: `N/A` (capability absent — say which)
 | T12 | Agent Communication Poisoning | N/A | Single-agent system; no inter-agent channels |
 ```
 
-## Key-component map (design and audit routes)
+## Key-component map (design and audit routes; review route lists KC codes in "Threat surfaces touched")
 
 ```markdown
 | KC | Element | Sub-code | Notes (memory type, limited/extensive, provider boundary) |
@@ -30,7 +30,7 @@ One row per threat, no blanks. Verdicts: `N/A` (capability absent — say which)
 | KC6 | <capability> | KC6.1.1 | Limited: templated call, LLM fills `date` only |
 ```
 
-## Rule-of-Two table (design and audit routes; review route when the change touches capabilities)
+## Rule-of-Two table (all routes; review route: agents the change touches)
 
 One row per agent. Mark each leg Yes/No with the evidence (file:line or design element).
 
@@ -41,7 +41,7 @@ One row per agent. Mark each leg Yes/No with the evidence (file:line or design e
 | summarizer | Yes (web) | No | No | OK | — |
 ```
 
-## Hook-coverage table (design and audit routes)
+## Hook-coverage table (all routes; review route: action paths the change adds or modifies)
 
 One row per consequential action path.
 
@@ -182,11 +182,15 @@ Compact — for PRs/diffs. Lead with verdict.
 ### Findings
 <Finding format, but Location = file:line in the diff>
 
-### Rule of Two
-<only if the change adds or widens a capability: affected agents and verdict>
+### Rule of Two (scoped)
+<Rule-of-Two table for each agent the change touches>
+
+### Hook coverage (scoped)
+<hook-coverage table for each action path the change adds or modifies; or "No action
+paths changed">
 
 ### Revalidation triggers fired
-<trigger → what to replay; or "None">
+<assurance.md §5 trigger number → what to replay; or "None">
 
 ### Coverage matrix (scoped)
 Only threats whose surface the change touches, plus one line:

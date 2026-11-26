@@ -81,8 +81,9 @@ where narrow ones would do.
 **Look for (SAA v2):** a capability set that completes the Lethal Trifecta on one agent or
 path (SAA §2.7.3); LLM-built full API calls where a template with typed parameters would do
 (KC6.1.2 vs KC6.1.1, SAA §5.1); schema validation treated as authorization (SAA §3.1.7); no
-`toolCallRequest` hook, or one that fails open; tool calls that bypass the harness (direct
-SDK calls, background jobs, sub-processes) (SAA §3.3.7).
+`toolCallRequest` hook, or one that fails open; an observe-only framework callback (for
+example LangChain or LlamaIndex callbacks) used as the "guardrail" for a tool; tool calls
+that bypass the harness (direct SDK calls, background jobs, sub-processes) (SAA §3.3.7).
 
 ---
 
@@ -259,8 +260,9 @@ audit trails; parallel execution paths that interleave without attribution.
 
 **Look for (SAA v2):** hook decisions not logged with policy version, hook version, and
 reason code; logs without payload hash, trace ID, or the identity used; logs without forward
-integrity (append-only, hash chain, or signatures); no incident snapshot before kill or
-rollback (SAA §3.3.3, §3.3.7, §9.4, §9.7).
+integrity (append-only, hash chain, or signatures); logs written by the same process and
+identity as the agent (for example a framework logging callback); no incident snapshot
+before kill or rollback (SAA §3.3.3, §3.3.7, §9.4, §9.7).
 
 ---
 

@@ -1,5 +1,8 @@
 # Workflow: Secure-by-Design for Agentic Systems
 
+Path convention: a bare reference file name (for example `runtime-controls.md` §4) means
+`{baseDir}/references/<name>`. A `§n` after a skill file name is a section number in that file.
+
 Produce a threat model document and testable security requirements for a new (or
 substantially redesigned) agentic system, before or during implementation.
 

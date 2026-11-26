@@ -21,6 +21,10 @@ that you find. The sub-code sets the blast radius.
 | KC5 | Tool integration frameworks | KC5.1 libraries/SDKs (LangChain, CrewAI, MCP) · KC5.2 managed platforms · KC5.3 managed APIs |
 | KC6 | Operational environment (agency) | KC6.1 API · KC6.2 code execution · KC6.3 database/RAG · KC6.4 web use · KC6.5 PC/OS use · KC6.6 critical systems · KC6.7 IoT |
 
+**Single-agent loop.** SAA defines no KC2 sub-code for one agent with a tool loop (for
+example a ReAct agent). This skill tags it `KC2.1 (single loop)`: the loop is the workflow.
+In-session conversation history is KC4.1.
+
 **KC1 rule.** Model output is untrusted input to deterministic orchestration, policy, and
 sink-side authorization. For a hosted model, treat the provider as an external trust
 boundary. Record these provider properties: prompt/response retention and secondary use,

@@ -1,9 +1,18 @@
 # Workflow: Review a Change or Component
 
+Path convention: a bare reference file name (for example `runtime-controls.md` §4) means
+`{baseDir}/references/<name>`. A `§n` after a skill file name is a section number in that file.
+
 Targeted agentic-security review of a PR, diff, or single component (a new tool, an MCP
 server integration, a memory layer, a prompt change). Faster than a full audit: scope the
 threat surface to what the change touches, but verify the change's *interaction* with the
 existing system, not the diff in isolation.
+
+Scoping rules for this route (they override the SKILL.md Phase 1 defaults):
+
+- Build the KC map, the Rule-of-Two table, and the hook-coverage table only for the agents
+  and action paths that the change touches.
+- Use one todo per in-scope TID. Skip the per-cluster todos.
 
 ## Phase 1: Scope the change
 
@@ -53,10 +62,13 @@ Entry: surface list exists.
    - Does the change add/modify anything a human will trust and act on? If yes, T15.
    - Are new actions logged with attribution? If not, note under T8 (Medium by default).
    - Does the change complete a Lethal Trifecta on any agent or path? Re-run the Rule-of-Two
-     check for each agent the change touches (`architecture-and-capabilities.md` §6). A new
+     check for each agent the change touches
+     (`{baseDir}/references/architecture-and-capabilities.md` §6). A new
      trifecta with no split or deterministic egress control is at least High.
    - Is each new consequential action gated by a hook that runs before it and fails closed
-     (`runtime-controls.md` §4)? A new path that bypasses the hooks is a finding.
+     (`{baseDir}/references/runtime-controls.md` §4)? A new path that bypasses the hooks is
+     a finding. Framework callbacks that only observe (for example LangChain, LlamaIndex
+     callbacks) are not gates, even when a comment calls them a guardrail.
 3. Check for security-regression: does the diff remove/weaken an existing control
    (validation, approval gate, sandbox flag, scope restriction, hook, pin, approval TTL)?
    Any weakening is a finding even if the PR description justifies it. A hook changed from
@@ -76,13 +88,14 @@ Entry: each in-scope TID has a verdict.
    coverage matrix with the Unaffected line.
    Verdict rule: any Critical or High finding → changes requested; Medium only → approve
    with comments; none → approve.
-2. List the revalidation triggers that the change fires (`{baseDir}/references/assurance.md`
-   §5): new tool or wider capability, memory type change, trust-boundary change, prompt
-   change, orchestration change, environment change, catalog or declaration change, model
-   change. For each trigger, name the scope elements, tests, or red-team scenarios to
-   replay.
-3. Run SKILL.md Phase 3 checks on the scoped matrix (no blanks among in-scope TIDs; N/A
-   reasons are capability-based).
+2. List the revalidation triggers that the change fires. Use the numbered list in
+   `{baseDir}/references/assurance.md` §5 and cite each trigger by its number. A changed
+   tool name, description, or docstring counts as trigger 4 (instructions change) and,
+   for MCP tools, trigger 8 or 9. For each trigger, name the scope elements, tests, or
+   red-team scenarios to replay.
+3. Run SKILL.md Phase 3 checks, scoped to this change: no blanks among in-scope TIDs; N/A
+   reasons are capability-based; a Rule-of-Two verdict for each agent the change touches;
+   a hook-coverage row for each action path the change adds or modifies.
 4. Reply with the findings inline (no file output unless the user asks).
 
 Exit: verdict delivered with complete scoped matrix.

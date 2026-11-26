@@ -123,6 +123,9 @@ Entry: user has asked to design, audit, threat model, or review an agentic syste
 | Q6 | Do multiple agents interact? | T12 Agent Communication Poisoning, T13 Rogue Agents, T14 Human Attacks on Multi-Agent Systems |
 
    Nearly every LLM agent answers YES to Q1; Q1 threats are almost never N/A.
+   In-session conversation history counts as memory (KC4.1) for Q2. With no persistent
+   store, assess T1 and T5 in their short-term form (multi-turn fragmentation, in-context
+   reinforcement). Do not mark them N/A only because "there is no memory store".
 
 3. Map the system to key components with `{baseDir}/references/architecture-and-capabilities.md`
    §1. Q1-Q6 decide which threats apply. The KC map decides where they apply and how large
@@ -136,7 +139,8 @@ Entry: user has asked to design, audit, threat model, or review an agentic syste
    An agent with all three legs is a design or audit item. It is not N/A.
 
 5. Record the profile as a todo list: one todo per applicable threat cluster, one for the
-   Rule-of-Two table, one for hook coverage, and one for the final coverage matrix.
+   Rule-of-Two table, one for hook coverage, and one for the final coverage matrix. The
+   Review route scopes steps 3-5 to what the change touches (see `workflows/review.md`).
 
 Exit: route chosen; capability profile, KC map, and Rule-of-Two table written down;
 applicable threat set (subset of T1-T17) enumerated with N/A reasons for the excluded ones.
@@ -182,7 +186,7 @@ Exit: deliverable passes all six checks.
 
 | Severity | Criteria |
 |---|---|
-| Critical | Untrusted input can trigger unauthorized actions with real-world effect (data exfiltration, funds movement, destructive tool call) without human approval |
+| Critical | Untrusted input can trigger unauthorized actions with real-world effect (data exfiltration, funds movement, destructive tool call, attacker-written messages sent to third parties from a trusted identity) without human approval |
 | High | Untrusted input can corrupt agent state/goals/memory persistently, or bypass an existing approval/identity control |
 | Medium | Weakness requires privileged position or user interaction, or is detection/traceability failure (T8) enabling other attacks to go unnoticed |
 | Low | Defense-in-depth gap with no direct path to impact; hardening recommendation |
@@ -193,6 +197,10 @@ Severity rules from SAA:
   High. It is Critical when the exfiltration needs no human approval.
 - A path to a consequential action that bypasses every hook, or a hook that fails open,
   gets the severity of the action behind it. It does not get the severity of a logging gap.
+  Report it under the threat that the gate was meant to stop, in the same finding as that
+  threat's attack path. An observe-only callback counts as no gate.
+- Report the logging and attribution part of the same control as a separate T8 finding
+  (Medium by default).
 - Escalate a memory finding one level when the store is KC4.4-KC4.6 (shared across agents
   and sessions, or across users).
 
@@ -233,12 +241,15 @@ Severity rules from SAA:
 ## Success Criteria
 
 - [ ] Capability profile (Q1-Q6) established before any threat claims
-- [ ] KC1-KC6 map and per-agent Rule-of-Two table in the deliverable
-- [ ] Coverage matrix covers all of T1-T17 with no blanks
+- [ ] KC1-KC6 map and per-agent Rule-of-Two table in the deliverable (Review route: scoped
+      to the agents the change touches)
+- [ ] Coverage matrix covers all of T1-T17 with no blanks (Review route: in-scope TIDs plus
+      the Unaffected line)
 - [ ] Every finding cites a threat ID, key component, location, severity, failure scenario,
       and mitigation
 - [ ] Every mitigation recommendation includes both a preventive and a detective control,
       and says where it is enforced
-- [ ] Hook coverage stated for every consequential action path
+- [ ] Hook coverage stated for every consequential action path (Review route: paths the
+      change adds or modifies)
 - [ ] N/A verdicts are justified by absent capabilities, not skipped work
 - [ ] Deliverable uses the matching template from report-templates.md
