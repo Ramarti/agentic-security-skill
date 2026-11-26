@@ -1,0 +1,59 @@
+# Changelog
+
+All notable changes to the `agentic-security` skill are recorded here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The skill uses
+[Semantic Versioning](https://semver.org/). See the README for the bump rules.
+
+## [2.0.0] — 2026-11-26
+
+Sources:
+
+- OWASP "Agentic AI – Threats and Mitigations" v1.1 (2025-12)
+- OWASP "Securing Agentic Applications V2" v2.0 (2026-10) — new
+
+### Added
+
+- `references/architecture-and-capabilities.md`: key components KC1–KC6 with sub-codes,
+  KC4 memory blast radius, KC6 limited vs extensive agency, KC → threat map, control plane,
+  identity and delegation (effective scope, OBO, PKCE, depth limits, intent binding), Rule
+  of Two with the capability control matrix, KC6.1–KC6.6 controls, coding and computer-use
+  agent guardrails, architecture deltas, agent-card pinning.
+- `references/runtime-controls.md`: context-admission and action-execution gates, memory
+  integrity limits, execution integrity, 18 security hooks with 5 dispositions and the
+  fail-closed rule, guardrail placement, circuit breakers, MCP tool lifecycle (provenance
+  record, signed catalog, hash pinning, approval TTL, poisoning scan, asset access matrix),
+  deployment enforcement.
+- `references/assurance.md`: assurance chain and case, design-time scope, revalidation
+  triggers, behavioral failure types, trajectory deviation types.
+- Key-component line and "Look for (SAA v2)" indicators for each of T1–T17.
+- "Implementation (SAA v2)" block for each mitigation playbook.
+- SKILL.md principles 6 (capabilities compose) and 7 (controls must see the action first
+  and fail closed); six new rationalizations; SAA severity rules.
+- Workflows: KC mapping, Rule-of-Two gate, hook-coverage analysis, tool lifecycle and
+  delegation checks, repo-level agent config checks; design Phase 5 (assurance scope);
+  review lists the revalidation triggers that a change fires.
+- Report templates: key-component map, Rule-of-Two table, hook-coverage table, circuit
+  breaker section, assurance scope section, "Key component" field in findings.
+- `sources/` with the SAA V2 PDF and `SHA256SUMS`; Sources table and versioning rules in
+  the README; this changelog; `metadata.version` in SKILL.md.
+
+### Changed
+
+- Design workflow has six phases. The deliverable phase is now Phase 6.
+- SKILL.md Phase 3 has six checks (adds Rule-of-Two and hook-coverage checks).
+- The finding format requires a key component and the enforcement point of each control.
+
+## [1.0.0] — 2026-07-18
+
+Sources:
+
+- OWASP "Agentic AI – Threats and Mitigations" v1.1 (2025-12)
+
+### Added
+
+- Initial skill: intake with the Q1–Q6 decision path, design/audit/review workflows,
+  T1–T17 taxonomy with indicators, 6 mitigation playbooks, report templates, coverage
+  matrix, severity scale.
+
+[2.0.0]: https://github.com/Ramarti/agentic-security-skill/compare/v1.0.0...v2.0.0
+[1.0.0]: https://github.com/Ramarti/agentic-security-skill/releases/tag/v1.0.0
