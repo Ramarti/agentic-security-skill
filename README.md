@@ -9,9 +9,9 @@ agentic AI systems**. It uses two OWASP GenAI Security Project documents:
   v2.0 (October 2026): the implementation guide (key components, capability composition,
   enforcement hooks, circuit breakers, tool supply chain, assurance).
 
-Current skill version: **2.0.0**. See [CHANGELOG.md](CHANGELOG.md).
+Current skill version: **2.1.0**. See [CHANGELOG.md](CHANGELOG.md).
 
-The skill encodes the 17 agentic threats (T1–T17), the threat applicability decision path,
+The skill encodes the 17 agentic threats (T1–T17), the agentic threat decision path,
 the 6 mitigation playbooks, and the SAA implementation controls as a workflow with three
 routes:
 
@@ -65,6 +65,7 @@ agentic-security/
     ├── audit.md                          # Full audit of an existing codebase
     └── review.md                         # Targeted change/PR review
 sources/
+├── OWASP-Agentic-AI-Threats-and-Mitigations-v1.1-2025-12.pdf
 ├── OWASP-Securing-Agentic-Applications-v2.0-2026-10.pdf
 └── SHA256SUMS
 ```
@@ -92,13 +93,12 @@ cd sources && shasum -a 256 -c SHA256SUMS
 
 | Document | Version | Published | Resource page | Local copy | SHA-256 | Retrieved | Used by |
 |---|---|---|---|---|---|---|---|
-| Agentic AI – Threats and Mitigations | 1.1 | 2025-12 | [genai.owasp.org](https://genai.owasp.org/resource/agentic-ai-threats-and-mitigations/) | Not committed yet (see note) | — | — | `threat-taxonomy.md`, `mitigation-playbooks.md`, `SKILL.md` (Q1–Q6, severity) |
+| Agentic AI – Threats and Mitigations | 1.1 | 2025-12 | [genai.owasp.org](https://genai.owasp.org/resource/agentic-ai-threats-and-mitigations/) | `sources/OWASP-Agentic-AI-Threats-and-Mitigations-v1.1-2025-12.pdf` (53 pp) | `65e3bd59f99c411b055c6caf2bac96ab361dff8c010e4bef532a593ce10345ff` | 2026-12-01 | `threat-taxonomy.md`, `mitigation-playbooks.md`, `SKILL.md` (Q1–Q6, severity) |
 | Securing Agentic Applications V2 | 2.0 | 2026-10 (page dated 2026-11-10) | [genai.owasp.org](https://genai.owasp.org/resource/securing-agentic-applications-v2/) | `sources/OWASP-Securing-Agentic-Applications-v2.0-2026-10.pdf` (106 pp) | `e88b904f8b50a5dfeede6c181e42dd69c49748dc7caeb6d80d75750703454ecf` | 2026-11-25 | `architecture-and-capabilities.md`, `runtime-controls.md`, `assurance.md`, SAA lines in `threat-taxonomy.md` and `mitigation-playbooks.md`, workflows |
 
-Note on T&M v1.1: the OWASP download is gated behind a browser form, so it cannot be
-fetched by script. Download it by hand from the resource page and add it to `sources/` and
-`SHA256SUMS`. The resource page still shows the v1.0 publication date (2025-02-17); confirm
-that the PDF cover says v1.1 before you commit it.
+Note on T&M v1.1: the OWASP download needs a browser form, so a script cannot fetch it.
+The resource page still shows the v1.0 publication date (2025-02-17). The PDF cover says
+Version 1.1, December 2025.
 
 Known defects in SAA V2 v2.0 (the skill cites the correct sections):
 
