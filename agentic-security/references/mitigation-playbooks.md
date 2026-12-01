@@ -37,6 +37,9 @@ actions traceable.
 - Restrict tool access to the minimum needed; less attack surface for goal manipulation.
 - Validate/filter manipulated responses in AI outputs.
 - Monitor that agent behavior aligns with its defined role and expected actions.
+- Bound reflection: cap the depth and number of self-critique cycles (T&M T6 mitigation).
+- Behavioral auditing: a second model or monitor checks the agent and flags goal
+  deviations (T&M T6 mitigation).
 
 **Reactive — prevent goal manipulation**
 - Goal-consistency validation: detect and block unintended behavioral shifts between the
@@ -150,9 +153,6 @@ the agent's supply chain.
 - Track cumulative resource use across agents; limit concurrent system modifications.
 - Monitor supply-chain dependencies (via SBOMs) for threats and indicators of compromise.
 - Red-team with simulated poisoned supply-chain components.
-- Flag cascading/recursive tool-execution patterns across agents (possible privilege
-  escalation via protocol misuse); isolate agents generating suspicious protocol traffic
-  (e.g., MCP invocation spikes).
 
 **Implementation (SAA v2)**
 - Apply the Rule of Two per agent and per path. Remove or split a leg before you add
@@ -197,6 +197,9 @@ Goal: prevent privilege escalation, identity spoofing, and access-control violat
 - Correlate identity validation with historical access trends.
 - Identity-deviation monitoring: behavior not matching historical activity.
 - Flag repeated failed authentication attempts (credential brute force).
+- Flag cascading/recursive tool-execution patterns across agents (possible privilege
+  escalation via protocol misuse); isolate agents generating suspicious protocol traffic
+  (e.g., MCP invocation spikes).
 
 **Implementation (SAA v2)**
 - Separate the four identity layers: role, workload, run, and delegated user

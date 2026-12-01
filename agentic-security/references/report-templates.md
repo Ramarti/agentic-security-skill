@@ -4,7 +4,7 @@ Use the template matching the route. All three end with the same coverage matrix
 non-negotiable part of every deliverable.
 
 Method line for every deliverable:
-`Method: agentic-security skill v2.0.0 · OWASP Agentic AI T&M v1.1 · OWASP Securing Agentic Applications V2 v2.0`
+`Method: agentic-security skill v2.1.0 · OWASP Agentic AI T&M v1.1 · OWASP Securing Agentic Applications V2 v2.0`
 
 ## Coverage matrix (required in every output)
 

@@ -76,7 +76,8 @@ Entry: trust-boundary list written, each entry tagged with candidate TIDs.
 1. Take the applicable threat set from the capability profile. For each threat, read its
    entry in `{baseDir}/references/threat-taxonomy.md` and write:
    - the concrete risk in THIS system (adapt a scenario from the taxonomy to the actual
-     tools/memory/agents identified — generic restatements are not acceptable)
+     tools/memory/agents identified — generic restatements are not acceptable; the worked
+     examples at the end of `threat-taxonomy.md` show the expected level of detail)
    - the design decision(s) that mitigate it, selected from the matching playbook in
      `{baseDir}/references/mitigation-playbooks.md`, covering at least preventive + detective
    - residual risk after those controls

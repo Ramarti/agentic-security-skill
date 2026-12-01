@@ -11,7 +11,7 @@ allowed-tools:
   - AskUserQuestion
   - TodoWrite
 metadata:
-  version: "2.0.0"
+  version: "2.1.0"
   sources:
     - "OWASP Agentic AI - Threats and Mitigations v1.1 (2025-12)"
     - "OWASP Securing Agentic Applications V2 v2.0 (2026-10)"
@@ -19,7 +19,7 @@ metadata:
 
 # Agentic AI Security: Design, Audit, and Review
 
-Skill version 2.0.0. This skill applies two OWASP GenAI Security Project documents:
+Skill version 2.1.0. This skill applies two OWASP GenAI Security Project documents:
 
 - **"Agentic AI - Threats and Mitigations" v1.1** (December 2025, "T&M"). It gives the
   threat taxonomy: 17 agentic threats (T1-T17) and 6 mitigation playbooks. It says *what*
@@ -34,7 +34,7 @@ Skill version 2.0.0. This skill applies two OWASP GenAI Security Project documen
 1. **Threats follow capabilities, not code size.** A threat applies because the system has a
    capability (memory, tools, multi-agent communication, HITL), not because the code looks
    suspicious. Always establish which capabilities exist FIRST (Phase 1 intake), then derive
-   the applicable threat set from the Threat Applicability Decision Path. Skipping intake
+   the applicable threat set from the Agentic Threat Decision Path (T&M). Skipping intake
    produces both false positives (flagging T12 in a single-agent system) and missed threats.
 
 2. **Every applicable threat gets a verdict.** The output must contain a coverage matrix where
@@ -121,6 +121,10 @@ Entry: user has asked to design, audit, threat model, or review an agentic syste
 | Q4 | Does it rely on authentication/identity for users, tools, or services? | T3 Privilege Compromise, T9 Identity Spoofing & Impersonation, T16 |
 | Q5 | Do humans oversee, approve, or consume its outputs? | T10 Overwhelming Human-in-the-Loop, T15 Human Manipulation |
 | Q6 | Do multiple agents interact? | T12 Agent Communication Poisoning, T13 Rogue Agents, T14 Human Attacks on Multi-Agent Systems |
+
+   Q1–Q6 follow T&M decision-path Steps 1–6. Two mappings are the skill's own: Q4 adds T3
+   and T16 (the Playbook 4 threat set; T&M Step 4 lists only T9), and Q5 also covers humans
+   who only consume outputs (T&M Step 5 asks whether the agent needs human engagement).
 
    Nearly every LLM agent answers YES to Q1; Q1 threats are almost never N/A.
    In-session conversation history counts as memory (KC4.1) for Q2. With no persistent
