@@ -6,6 +6,12 @@ Six playbooks aligned with the threat decision path. Each control is classified 
 for a finding, pick from the playbook(s) that cover its threat ID and include at least one
 preventive and one detective control.
 
+Each playbook ends with an **Implementation (SAA v2)** block. These blocks come from OWASP
+"Securing Agentic Applications V2" v2.0 (October 2026). They say *how* to enforce the
+playbook controls and point to the matching section of `architecture-and-capabilities.md`,
+`runtime-controls.md`, or `assurance.md`. When you recommend a control, also say where it
+is enforced (which hook or sink) and what happens when it fails (fail closed).
+
 These playbooks cover AI-specific risks only. Foundational security (application security,
 LLM protections, access control) must be layered underneath for defense in depth.
 
@@ -46,6 +52,20 @@ actions traceable.
 - Flag decision reversals in high-risk workflows (denied then later approved suspiciously).
 - Flag AI responses that attempt to influence human decisions in unintended ways.
 
+**Implementation (SAA v2)**
+- Label every control-plane input with provenance and trust. Send external content through
+  a separate, lower-trust path. Delimiters are not boundaries
+  (`architecture-and-capabilities.md` §4).
+- Add a context-admission gate and an action-execution gate (`runtime-controls.md` §1).
+- Bind authorization to the declared intent with a signed, intent-locked task descriptor
+  (`architecture-and-capabilities.md` §5).
+- Put the injection guardrail inside the agent code, not only at a gateway
+  (`runtime-controls.md` §5).
+- Add a circuit breaker on drift from the declared goal and on self-modification
+  (`runtime-controls.md` §6).
+- Log every hook decision with policy version and reason code into append-only, hash-chained
+  storage (`runtime-controls.md` §4, §8).
+
 ---
 
 ## Playbook 2: Preventing Memory Poisoning & AI Knowledge Corruption (T1, T5)
@@ -78,6 +98,18 @@ Goal: prevent the agent from storing, retrieving, or propagating manipulated dat
 - Track knowledge lineage for forensic investigation of misinformation spread.
 - Version control for knowledge updates: auditable, revertible.
 - Continuously analyze memory access patterns for long-term anomalies/policy drift.
+
+**Implementation (SAA v2)**
+- Choose the smallest KC4 memory type that works. KC4.4–KC4.6 need stronger isolation
+  (`architecture-and-capabilities.md` §1).
+- Gate writes at `memoryStore` and reads at `memoryContextRetrieval`, fail closed
+  (`runtime-controls.md` §4).
+- Store a provenance record with each entry. Pair integrity hashes with semantic validation;
+  a hash does not prove content is safe (`runtime-controls.md` §2, §7.1).
+- Re-apply deterministic policy before retrieved memory drives a consequential action.
+  Model temporal decoupling in the threat model (`runtime-controls.md` §2).
+- Apply TTL, tenant/user/workflow segmentation, and purge on data-subject change
+  (`runtime-controls.md` §2).
 
 ---
 
@@ -122,6 +154,20 @@ the agent's supply chain.
   escalation via protocol misuse); isolate agents generating suspicious protocol traffic
   (e.g., MCP invocation spikes).
 
+**Implementation (SAA v2)**
+- Apply the Rule of Two per agent and per path. Remove or split a leg before you add
+  monitoring (`architecture-and-capabilities.md` §6).
+- Use the per-capability controls for KC6.1–KC6.6. Prefer the limited form of each
+  capability (templates, parameterized queries) (`architecture-and-capabilities.md` §1, §7).
+- Treat repo-level agent config as untrusted in coding agents
+  (`architecture-and-capabilities.md` §7).
+- Enforce at `toolCallRequest` with fail-closed hooks, and enforce
+  `authorized_request == executed_request` at the sink (`runtime-controls.md` §3, §4).
+- Route all tool calls through a gateway or MCP proxy. Hash-pin tool definitions, set an
+  approval TTL, scan descriptions, and validate responses (`runtime-controls.md` §7, §8).
+- Keep a signed, version-pinned tool catalog with provenance records
+  (`runtime-controls.md` §7.1, §7.2).
+
 ---
 
 ## Playbook 4: Strengthening Authentication, Identity & Privilege Controls (T3, T9, T16)
@@ -152,6 +198,21 @@ Goal: prevent privilege escalation, identity spoofing, and access-control violat
 - Identity-deviation monitoring: behavior not matching historical activity.
 - Flag repeated failed authentication attempts (credential brute force).
 
+**Implementation (SAA v2)**
+- Separate the four identity layers: role, workload, run, and delegated user
+  (`architecture-and-capabilities.md` §5).
+- Use Authorization Code + PKCE when a user is present, Client Credentials when no user is
+  present, and On-Behalf-Of exchange (RFC 8693) per hop. Never pass raw tokens
+  (`architecture-and-capabilities.md` §5).
+- Narrow scope at each hop, decrease TTL, limit depth, and cascade revocation
+  (`architecture-and-capabilities.md` §5).
+- Keep credentials out of the model context. Use a token vault or credential broker
+  (`architecture-and-capabilities.md` §3, §5).
+- Treat DID resolution as discovery only. Require fresh proof of control
+  (`architecture-and-capabilities.md` §5).
+- Enforce the asset access control matrix for credentials, config, and identity assets
+  (`runtime-controls.md` §7.5).
+
 ---
 
 ## Playbook 5: Protecting HITL & Preventing Decision Fatigue Exploits (T10, T15)
@@ -176,6 +237,18 @@ Goal: prevent overload of human decision-makers and AI-mediated manipulation of 
 - Real-time anomaly detection on decision workflows.
 - Log and analyze human overrides for reviewer-bias or AI-misalignment patterns.
 - Flag decision reversals in high-risk workflows under suspicious conditions.
+
+**Implementation (SAA v2)**
+- Implement approval as the Escalate disposition at `toolCallRequest`. Log the human
+  decision (`runtime-controls.md` §4).
+- Rate-limit approval requests. Use risk-based HITL so that critical prompts stay rare and
+  clear (`architecture-and-capabilities.md` §7).
+- HITL must support a deterministic control, not replace it
+  (`architecture-and-capabilities.md` §6).
+- Filter output at `agentResponse` before streaming. Render safely (`textContent`, CSP,
+  DOMPurify) (`runtime-controls.md` §1, §4).
+- Test for over-restriction as well as under-restriction. Over-refusal drives approval
+  fatigue (`assurance.md` §6).
 
 ---
 
@@ -215,3 +288,17 @@ distributed decision-making.
 - Monitor execution rates for abuse patterns (mass modifications, privilege escalations).
 - Monitor decision consistency: contradictory decisions on similar cases indicate
   manipulation or adversarial influence.
+
+**Implementation (SAA v2)**
+- Separate control messages from data messages. Control channels get stronger
+  authentication and integrity checks (`architecture-and-capabilities.md` §8).
+- Gate delegation at `subagentStart` and bind results at `subagentStop`
+  (`runtime-controls.md` §4).
+- Sub-agents receive a signed, intent-locked task descriptor that they cannot rewrite
+  (`architecture-and-capabilities.md` §5).
+- Pin agent cards by digest. Separate local and remote registries
+  (`architecture-and-capabilities.md` §9).
+- In swarms, do not let agents add agents without human guidance. Add a Sybil minting cost
+  to reputation (`architecture-and-capabilities.md` §5, §8).
+- Add cross-agent circuit-breaker triggers (mass deletions, one agent granting access while
+  another redirects the same principal) (`runtime-controls.md` §6).
