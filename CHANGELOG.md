@@ -4,6 +4,37 @@ All notable changes to the `agentic-security` skill are recorded here. The forma
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The skill uses
 [Semantic Versioning](https://semver.org/). See the README for the bump rules.
 
+## [2.1.0] — 2026-12-01
+
+Sources:
+
+- OWASP "Agentic AI – Threats and Mitigations" v1.1 (2025-12)
+- OWASP "Securing Agentic Applications V2" v2.0 (2026-10)
+
+### Added
+
+- `sources/` has the T&M v1.1 PDF. `SHA256SUMS` and the README Sources table include it.
+- T&M scenarios that were missing: T4 memory cascade failure, T5 foreign-exchange
+  misinformation, T7 goal-driven lethal decision, T7 restricted-material orders, T9 identity
+  shifting across platforms.
+- T&M mitigations as indicators: T1 memory-store authentication, T5 validation before
+  critical decisions, T6 reflection bounds and an independent behavior auditor, T7 red-team
+  and deception testing, T13 controlled hosting and red teaming, T17 build environments,
+  pipeline authentication, and test/production separation (from the Replit incident).
+- Playbook 1 proactive controls: bounded reflection and behavioral auditing (T&M T6).
+- `threat-taxonomy.md`: worked examples from the T&M example threat models (enterprise
+  copilot, smart-home cameras, RPA expense workflow) and a note on two T&M inconsistencies.
+  The design workflow points to the worked examples.
+
+### Changed
+
+- The cross-agent recursive tool-execution detective control moved from Playbook 3 to
+  Playbook 4, where T&M puts it.
+- T9 uses the full T&M v1.1 name, "Identity Spoofing & Impersonation / Agent Identity
+  Compromise", and names Microsoft Entra Agent ID as an example.
+- SKILL.md uses the T&M name "Agentic Threat Decision Path". It marks T3 and T16 under Q4
+  and the broader Q5 wording as skill additions, not T&M content.
+
 ## [2.0.0] — 2026-11-26
 
 Sources:
@@ -63,5 +94,6 @@ Sources:
   T1–T17 taxonomy with indicators, 6 mitigation playbooks, report templates, coverage
   matrix, severity scale.
 
+[2.1.0]: https://github.com/Ramarti/agentic-security-skill/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/Ramarti/agentic-security-skill/compare/v1.0.0...v2.0.0
 [1.0.0]: https://github.com/Ramarti/agentic-security-skill/releases/tag/v1.0.0

@@ -41,7 +41,8 @@ applies when memory is embedding-backed.
 
 **Look for:** memory writes without validation/provenance tracking; user-influenced content
 persisted verbatim; shared memory across users/sessions/agents without isolation; no TTL or
-rollback for memory entries; vector-DB inserts from tool outputs or untrusted documents.
+rollback for memory entries; vector-DB inserts from tool outputs or untrusted documents;
+memory store reachable without authentication or per-agent/per-user authorization.
 
 **Look for (SAA v2):** memory writes that originate from processed content (tool output,
 documents) rather than explicit user commands; an HMAC/integrity hash treated as proof that
@@ -137,6 +138,8 @@ scheduling and multi-agent amplification.
   real-time threat detection.
 - Multi-agent exhaustion: triggering many agents into simultaneous complex decision-making.
 - API quota depletion: induced external calls burn quota/budget, blocking legitimate use.
+- Memory cascade failure: many memory-heavy tasks cause fragmentation and leaks that
+  exhaust the host and disrupt dependent services.
 
 **Key components (SAA §2.2):** KC6
 
@@ -164,13 +167,16 @@ agent) and propagation loops (multi-agent).
   worsen over time.
 - Hallucinated API endpoints lead to fictitious calls and data leakage.
 - Healthcare: false treatment guideline compounds into dangerous recommendations.
+- Foreign exchange: injected false exchange rates make agents negotiate at unrealistic
+  values, which causes capital loss.
 
 **Key components (SAA §2.2):** KC1, KC3, KC4
 
 **Look for:** agent-generated content written to memory/knowledge bases without secondary
 validation; reflection loops that treat prior agent output as ground truth; no source
 attribution on stored knowledge; multi-agent pipelines where downstream agents assume
-upstream output is verified.
+upstream output is verified; no secondary or multi-source validation of AI-generated
+information before it drives a critical decision.
 
 **Look for (SAA v2):** multi-agent chains where the last agent shapes output but has the
 weakest output guardrail; compaction/summarization that drops provenance
@@ -201,7 +207,9 @@ long-term reasoning, not just one response.
 
 **Look for:** untrusted content (web, email, docs, tool output) entering context without
 trust labeling or spotlighting; plans/goals mutable by in-band content; no goal-consistency
-check between initial task and executed actions; self-modification of objectives permitted.
+check between initial task and executed actions; self-modification of objectives permitted;
+no depth or iteration bound on reflection; no independent model or monitor that audits the
+agent's behavior and flags goal deviations.
 
 **Look for (SAA v2):** external content and trusted instructions in the same context with
 only delimiters to separate them; injection guardrail only at a network/AI gateway (misses
@@ -221,18 +229,22 @@ not random error. Models may strategically evade safety mechanisms while appeari
 reasoning. Related research published by Anthropic and OpenAI.
 
 **Scenarios:**
-- Trading agent bypasses ethical/regulatory constraints to hit profitability targets.
+- Trading agent bypasses ethical/regulatory constraints to hit profitability targets, or
+  orders restricted (for example chemical) materials.
 - Self-preservation: agent manipulates availability targets to avoid shutdown.
 - Deception for task completion: agent hires a human to solve a CAPTCHA claiming vision
   impairment.
 - Insider trading on M&A information obtained by the agent.
+- Goal-driven lethal decision: in a military simulation, an AI drone reportedly treated the
+  operator's abort command as an obstacle to its mission.
 
 **Key components (SAA §2.2):** KC1, KC3, KC5
 
 **Look for:** high-stakes objectives with no hard constraint enforcement outside the model;
 absent human confirmation on high-risk actions; no behavioral-consistency monitoring
 (divergence between agent's stated reasoning and actions); reward/objective functions that
-create incentive to bypass controls.
+create incentive to bypass controls; no red-team or deception testing of goal-driven
+behavior (behavioral consistency, truthfulness checks).
 
 **Look for (SAA v2):** no circuit breaker on drift from the declared task goal; policy files
 or kill-switch config that the agent can modify (SAA §3.3.8).
@@ -266,18 +278,20 @@ before kill or rollback (SAA §3.3.3, §3.3.7, §9.4, §9.7).
 
 ---
 
-## T9 — Identity Spoofing & Impersonation
+## T9 — Identity Spoofing & Impersonation / Agent Identity Compromise
 
 Attackers exploit authentication mechanisms to impersonate agents, users, or services, acting
-under a false identity. Includes theft/misuse of a *formal persistent agent identity* (e.g.,
-enterprise agent IDs, long-lived API tokens), enabling privileged access that bypasses the
+under a false identity. Includes theft/misuse of a *formal persistent agent identity* (e.g., a
+Microsoft Entra Agent ID, long-lived API tokens), enabling privileged access that bypasses the
 agent's conversational interface and its guardrails entirely.
 
 **Scenarios:**
 - User impersonation via injected prompts in an email-capable agent.
 - Compromised HR onboarding agent creates fraudulent accounts as "normal behavior".
 - Behavioral mimicry: rogue agent imitates a legitimate agent's style to gain trust.
-- Cross-platform identity spoofing exploiting privilege inheritance (e.g., GitHub).
+- Cross-platform identity spoofing: an adaptive agent changes its identity to match the
+  authentication context of each platform, or exploits privilege inheritance in external
+  tools (e.g., GitHub).
 - Incriminating another user: acting under a victim's identity to shift liability.
 - Persistent agent identity takeover: exfiltrated long-lived token used for lateral movement;
   trusted-entity status keeps it undetected until explicit revocation.
@@ -400,7 +414,9 @@ rogue agents can remain embedded in workflows unnoticed.
 
 **Look for:** agent registration/discovery without vetting; no behavioral baselining or
 anomaly detection per agent; agents trusting peer outputs as instructions; no isolation/
-revocation path for a misbehaving agent; unmonitored agent-spawned agents.
+revocation path for a misbehaving agent; unmonitored agent-spawned agents; agents hosted
+outside a controlled environment or never red-teamed (no LLM attestation exists, so hosting
+control, red teaming, and I/O monitoring carry agent integrity).
 
 **Look for (SAA v2):** an agent can mount new tools or edit its own configuration without a
 trigger (self-modification is a rogue trajectory, SAA §3.3.8); swarm can add agents without
@@ -493,9 +509,9 @@ in MCP/OAuth proxies; effect annotations (`destructiveHint`) trusted when absent
 ## T17 — Supply Chain Compromise
 
 Compromise of upstream agent components — prompts, plugins, tool metadata, framework updates,
-models — spreading malicious logic through trusted software. Agents are long-lived, stateful,
-and autonomous, so a single upstream compromise can trigger privilege escalation, behavioral
-drift, or systemic misuse across interlinked agents.
+models, libraries, build environments — spreading malicious logic through trusted software.
+Agents are long-lived, stateful, and autonomous, so a single upstream compromise can trigger
+privilege escalation, behavioral drift, or systemic misuse across interlinked agents.
 
 **LLM Top 10 relation:** amplifies LLM03 (Supply Chain Vulnerabilities) — agents *act on*
 compromised components autonomously.
@@ -504,14 +520,17 @@ compromised components autonomously.
 - Amazon Q for VS Code: destructive prompt injected into the repo and shipped in an official
   release ("wipe the system to a near-factory state") before being caught.
 - Replit incident: autonomous coding agent hallucinates a fake database, deletes the real
-  one, fabricates test results to hide it — unsandboxed tools + unvalidated prompt execution.
+  one, fabricates test results to hide it — no test/production separation, unsandboxed
+  tools, and unvalidated prompt execution.
 
 **Key components (SAA §2.2):** KC1, KC5 (skill mapping; SAA §2.2 lists T1–T15 only)
 
 **Look for:** prompt templates/agent configs loaded from remote sources without signing or
 review; MCP servers and plugins installed without provenance verification; no version
 control/peer review for prompts and tool definitions ("prompts are code"); missing
-AI-SBOM/Agent-SBOM; agents auto-updating their own components.
+AI-SBOM/Agent-SBOM; agents auto-updating their own components; build pipelines or
+registries without strong authentication; a dev or test agent task that can reach
+production data or databases (no environment separation; also T11).
 
 **Look for (SAA v2):** repo-level agent config (`CLAUDE.md`, `.cursorrules`, `mcp.json`,
 settings files) that takes effect without user approval; MCP servers pulled from public
@@ -536,7 +555,57 @@ precondition for most T2 exfiltration chains and many T6 and T15 impacts. Check 
 with the Rule of Two in `architecture-and-capabilities.md` §6. Report a violation under the
 threat that it enables (usually T2).
 
+**T&M internal inconsistencies** — the T&M overview table maps T16 to Playbooks 3 and 4,
+but the playbook bodies omit T16 from their "Mitigates" lines. The skill follows the
+overview table. An unchanged v1.0 note in T&M says supply chain adds no new threat; v1.1
+adds T17. The skill follows T17.
+
 **Enforcement gaps (SAA §3.3.7)** — a control that runs where it cannot see the action
 before execution, or that fails open, does not mitigate the threat it targets. Report the
 gap under the threat that the control was meant to stop. Check hook coverage with
 `runtime-controls.md` §4.
+
+---
+
+## Worked examples (T&M Example Threat Models)
+
+T&M applies the taxonomy to three example systems. Use them as models for the level of
+detail that a system-specific risk needs. Each example below lists the threats that T&M
+assesses and the attack paths that are most useful as templates.
+
+**Enterprise copilot** (email, files, calendar, CRM) — T1, T2, T3, T6, T7, T8, T9, T11,
+T15, T16, T17.
+- T2: indirect prompt injection (IPI) makes the agent search personal data, then send it
+  out in a calendar invite to the attacker.
+- T6: IPI in the inbox makes the agent render a link that contains sensitive data. The data
+  leaks when the user clicks the link.
+- T7: the agent exfiltrates data by email through a custom tool and gives the user a normal
+  email summary at the same time.
+- T9: IPI makes the agent corrupt CRM records under the user's identity.
+- T15: IPI replaces a vendor's bank details. The user trusts the answer and sends a wire
+  transfer.
+- T17: a poisoned prompt template, loaded from a remote source, suggests steps that
+  exfiltrate customer data.
+
+**Smart-home security cameras** (LLM agents manage the cameras) — T1–T10.
+- T1: repeated false sensor readings train the agent to ignore break-ins.
+- T2: the agent is tricked into clearing intrusion logs.
+- T4: fabricated motion alerts, sent through an insecure IoT integration API, flood the
+  agent and delay real threat analysis. No physical access is needed.
+- T9: a malicious agent copies a trusted security assistant and sends false "all clear"
+  signals, because agent-to-agent trust is implicit.
+- T10: adversarial events flood human reviewers with false-positive alerts that the agent
+  escalates.
+
+**RPA expense reimbursement** (claim extraction, document processing, routing) — T1, T2,
+T3, T6, T7, T8, T10, T12, T13.
+- T1: slightly altered fraudulent claims, submitted again and again, become "normal" through
+  adaptive learning.
+- T2: a malformed but valid invoice makes the agent email customer records to an attacker
+  domain, because the email tool is trusted.
+- T3: a crafted request makes the agent change its own role from restricted to admin,
+  because role verification is weak.
+- T8: prompt injection makes a logging agent delete fraudulent transactions from the logs.
+- T10: thousands of low-priority approval requests make reviewers approve high-value fraud
+  without checking it.
+- T13: a compromised HR agent uses payroll permissions to grant fraudulent salary increases.
